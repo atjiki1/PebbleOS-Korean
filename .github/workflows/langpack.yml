@@ -1,0 +1,148 @@
+name: Language Pack
+
+# Builds the Korean language pack for the latest multi-link firmware release
+# of atjiki1/PebbleOS: when the translations change, when that release has
+# new strings, or on request.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily, a little after the firmware check (21:17 UTC)
+    - cron: "47 22 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if nothing changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: langpack
+  cancel-in-progress: false
+
+env:
+  FIRMWARE_REPO: atjiki1/PebbleOS
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BARK_KEY: ${{ secrets.BARK_KEY }}
+      FORCE: ${{ github.event_name == 'push' || inputs.force }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Find the firmware release
+        id: firmware
+        run: |
+          set -euo pipefail
+          release=$(gh release list -R "${FIRMWARE_REPO}" --limit 50 --json tagName \
+            -q '[.[].tagName | select(test("^v[0-9]+\\.[0-9]+\\.[0-9]+-multilink$"))] | first')
+          tag="${release%-multilink}"
+          mkdir -p firmware
+          gh release download "${release}" -R "${FIRMWARE_REPO}" -p pebbleos.pot -D firmware
+          read -r edition_tag edition_number < EDITION
+          if [ "${edition_tag}" != "${tag}" ]; then
+            edition_number=1
+          fi
+          name="${tag}-bx-0.1k-full-a${edition_number}"
+          {
+            echo "release=${release}"
+            echo "tag=${tag}"
+            echo "edition=${edition_number}"
+            echo "name=${name}"
+            echo "lang_release=${tag}-ko"
+            echo "pot_sha=$(sha256sum firmware/pebbleos.pot | cut -c1-12)"
+            echo "po_sha=$(sha256sum ko_KR/tintin.po | cut -c1-12)"
+          } >> "${GITHUB_OUTPUT}"
+          echo "Firmware ${release}, pack ${name}"
+
+      - name: Check whether a build is needed
+        id: need
+        env:
+          LANG_RELEASE: ${{ steps.firmware.outputs.lang_release }}
+          STAMP: "pot ${{ steps.firmware.outputs.pot_sha }} po ${{ steps.firmware.outputs.po_sha }} a${{ steps.firmware.outputs.edition }}"
+        run: |
+          set -euo pipefail
+          echo "stamp=${STAMP}" >> "${GITHUB_OUTPUT}"
+          if [ "${FORCE}" = "true" ]; then
+            echo "build=true" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          body=$(gh release view "${LANG_RELEASE}" -R "${GITHUB_REPOSITORY}" --json body -q .body 2>/dev/null || true)
+          if printf '%s' "${body}" | grep -qF "${STAMP}"; then
+            echo "Up to date (${STAMP})"
+            echo "build=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "build=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Build
+        if: steps.need.outputs.build == 'true'
+        id: build
+        env:
+          NAME: ${{ steps.firmware.outputs.name }}
+          EDITION_NUMBER: ${{ steps.firmware.outputs.edition }}
+        run: |
+          set -euo pipefail
+          python3 build.py --version "${EDITION_NUMBER}" --out out --name "${NAME}" \
+            --pot firmware/pebbleos.pot
+          echo "untranslated=$(wc -l < out/untranslated.txt | tr -d ' ')" >> "${GITHUB_OUTPUT}"
+          ls -l out
+
+      - name: Publish
+        if: steps.need.outputs.build == 'true'
+        env:
+          LANG_RELEASE: ${{ steps.firmware.outputs.lang_release }}
+          FIRMWARE_RELEASE: ${{ steps.firmware.outputs.release }}
+          NAME: ${{ steps.firmware.outputs.name }}
+          UNTRANSLATED: ${{ steps.build.outputs.untranslated }}
+          STAMP: ${{ steps.need.outputs.stamp }}
+        run: |
+          set -euo pipefail
+          notes="Korean language pack for ${FIRMWARE_RELEASE} (https://github.com/${FIRMWARE_REPO}/releases/tag/${FIRMWARE_RELEASE}).
+
+          - ${NAME}.pbl: full, with its own Gothic 28 Hangul
+          - ${NAME}-lite.pbl: smaller, Gothic 28 shares the 24 glyphs
+          - untranslated.txt: strings of this firmware with no translation yet (${UNTRANSLATED}); they show in English
+
+          Install it the same way as the earlier language packs.
+
+          Build: ${STAMP}"
+          if gh release view "${LANG_RELEASE}" -R "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "${LANG_RELEASE}" out/* --clobber -R "${GITHUB_REPOSITORY}"
+            gh release edit "${LANG_RELEASE}" -R "${GITHUB_REPOSITORY}" --notes "${notes}"
+            gh release view "${LANG_RELEASE}" -R "${GITHUB_REPOSITORY}" --json assets -q '.assets[].name' |
+              while read -r asset; do
+                if [ ! -e "out/${asset}" ]; then
+                  gh release delete-asset "${LANG_RELEASE}" "${asset}" -y -R "${GITHUB_REPOSITORY}"
+                fi
+              done
+          else
+            gh release create "${LANG_RELEASE}" out/* -R "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" --title "${LANG_RELEASE}" --notes "${notes}"
+          fi
+
+      - name: Notify (Bark)
+        if: steps.need.outputs.build == 'true' && env.BARK_KEY != ''
+        env:
+          LANG_RELEASE: ${{ steps.firmware.outputs.lang_release }}
+          NAME: ${{ steps.firmware.outputs.name }}
+          UNTRANSLATED: ${{ steps.build.outputs.untranslated }}
+        run: |
+          body=$(python3 -c 'import json,os; n=int(os.environ["UNTRANSLATED"]); print(json.dumps({"device_key": os.environ["BARK_KEY"], "title": "Pebble 한글 언어 팩", "body": os.environ["NAME"] + " 준비됨." + (f" 번역 안 된 문구 {n}개 (영어로 보임)." if n else " 모든 문구 번역됨."), "group": "pebble-multilink", "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/releases/tag/" + os.environ["LANG_RELEASE"]}))')
+          curl -sS -X POST https://api.day.app/push -H 'Content-Type: application/json; charset=utf-8' -d "${body}" > /dev/null
+
+      - name: Notify failure (Bark)
+        if: failure() && env.BARK_KEY != ''
+        run: |
+          body=$(python3 -c 'import json,os; print(json.dumps({"device_key": os.environ["BARK_KEY"], "title": "Pebble 한글 언어 팩 빌드 실패", "body": "언어 팩 빌드가 실패했습니다. 확인이 필요합니다.", "group": "pebble-multilink", "url": "https://github.com/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"]}))')
+          curl -sS -X POST https://api.day.app/push -H 'Content-Type: application/json; charset=utf-8' -d "${body}" > /dev/null
