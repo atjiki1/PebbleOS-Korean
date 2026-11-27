@@ -8,8 +8,9 @@ on:
   push:
     branches: [main]
   schedule:
-    # Daily, a little after the firmware check (21:17 UTC)
-    - cron: "47 22 * * *"
+    # Every 3 hours: the firmware build can run late, and a check with no
+    # changes builds nothing
+    - cron: "47 */3 * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -36,7 +37,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       BARK_KEY: ${{ secrets.BARK_KEY }}
-      FORCE: ${{ github.event_name == 'push' || inputs.force }}
+      FORCE: ${{ inputs.force == true }}
     steps:
       - uses: actions/checkout@v5
 

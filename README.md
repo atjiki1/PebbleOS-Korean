@@ -12,9 +12,9 @@
 
 ## 자동 빌드
 
-`.github/workflows/langpack.yml`이 매일 PebbleOS의 최신 `v*-multilink` 릴리스를 확인해요.
+`.github/workflows/langpack.yml`이 3시간마다 PebbleOS의 최신 `v*-multilink` 릴리스를 확인해요.
 릴리스의 `pebbleos.pot`(펌웨어 문구 목록)이나 `ko_KR/tintin.po`(번역)가 바뀌면 팩을 새로 빌드해
-릴리스에 올리고 Bark로 알려요. `main`에 푸시해도 빌드해요.
+릴리스에 올리고 Bark로 알려요. 바뀐 게 없으면 빌드하지 않아요.
 
 ## 구성
 
