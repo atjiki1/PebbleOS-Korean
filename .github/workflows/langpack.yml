@@ -95,7 +95,7 @@ jobs:
           set -euo pipefail
           python3 build.py --version "${EDITION_NUMBER}" --out out --name "${NAME}" \
             --pot firmware/pebbleos.pot
-          echo "untranslated=$(wc -l < out/untranslated.txt | tr -d ' ')" >> "${GITHUB_OUTPUT}"
+          echo "untranslated=$(grep -vc '^#' out/untranslated.txt || true)" >> "${GITHUB_OUTPUT}"
           ls -l out
 
       - name: Publish

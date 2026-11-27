@@ -154,7 +154,9 @@ def main():
     missing = untranslated(args.out / f'{args.name}.pbl', args.pot) if args.pot else []
     lines = [f'{ctx}\x04{msgid}' if ctx else msgid for ctx, msgid in missing]
     (args.out / 'untranslated.txt').write_text(
-        ''.join(line.replace('\n', '\\n') + '\n' for line in lines), encoding='utf-8'
+        f'# {len(lines)} untranslated strings\n'
+        + ''.join(line.replace('\n', '\\n') + '\n' for line in lines),
+        encoding='utf-8',
     )
     print(f'untranslated: {len(missing)}')
 
