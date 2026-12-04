@@ -4214,3 +4214,117 @@ msgstr ""
 #: pebble/apps/system/settings/bluetooth.c
 msgid "Forget a device to pair a new device."
 msgstr "새 기기와 페어링하려면 기기 하나를 삭제하세요."
+
+#: pebble/apps/system/toggle/airplane_mode.c
+msgid ""
+"Airplane Mode\n"
+"On"
+msgstr ""
+"비행기 모드\n"
+"켜짐"
+
+#: pebble/apps/system/toggle/airplane_mode.c
+msgid ""
+"Airplane Mode\n"
+"Off"
+msgstr ""
+"비행기 모드\n"
+"꺼짐"
+
+#: pebble/apps/system/settings/notifications.c
+msgid "Bigger & Bolder"
+msgstr "더 크고 굵게"
+
+#: pebble/apps/system/settings/notifications.c
+msgid "Huge"
+msgstr "아주 크게"
+
+#: pebble/apps/system/settings/health.c
+msgid "Insights Style"
+msgstr "인사이트 스타일"
+
+#: pebble/apps/system/settings/health.c
+msgid "Playful"
+msgstr "발랄하게"
+
+#: pebble/apps/system/workout/workout.c
+msgid ""
+"To pause a workout, double-press the pause button. This stops accidental "
+"pauses."
+msgstr ""
+"운동을 일시정지하려면 일시정지 버튼을 두 번 누르세요. 실수로 멈추는 걸 막아 "
+"줘요."
+
+#: pebble/services/activity/activity_insights.c
+msgid "New day, new you! An early night gets you back on track 💪"
+msgstr "새로운 하루, 새로운 나! 오늘 일찍 자면 다시 제자리예요 💪"
+
+#: pebble/services/activity/activity_insights.c
+msgid "So close! A few more zzz's tonight and you're golden 😃"
+msgstr "아깝다! 오늘 밤 조금만 더 자면 완벽해요 😃"
+
+#: pebble/services/activity/activity_insights.c
+msgid "Serious zzz's! Great for catching up; keep that routine steady."
+msgstr ""
+"제대로 꿀잠 잤네요! 밀린 잠 채우기 딱 좋아요. 생활 리듬은 꾸준히 지켜요."
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"New day, new you! You slept for %dH %dM. Tonight's a fresh shot at 7+ hours; "
+"go get 'em 💪"
+msgstr ""
+"새로운 하루, 새로운 나! %d시간 %d분 잤어요. 오늘 밤은 7시간 이상에 다시 도"
+"전! 파이팅 💪"
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"Good mornin'! You slept for %dH %dM. Most adults need at least 7 hours; an "
+"early night tonight and you'll be unstoppable 👊"
+msgstr ""
+"굿모닝! %d시간 %d분 잤어요. 성인은 대부분 7시간 이상 필요해요. 오늘 일찍 자"
+"면 무적이에요 👊"
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"Almost a full tank! You slept for %dH %dM. Bank a little extra shut eye "
+"tonight 😴"
+msgstr ""
+"거의 꽉 찼어요! %d시간 %d분 잤어요. 오늘 밤 잠을 조금 더 저축해 봐요 😴"
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"So close! You slept for %dH %dM. Squeeze in a few more zzz's tonight and "
+"you'll be golden 😃"
+msgstr "아깝다! %d시간 %d분 잤어요. 오늘 밤 조금만 더 자면 완벽해요 😃"
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"You caught some serious zzz's! You slept for %dH %dM. Great for catching up; "
+"keep that routine steady."
+msgstr ""
+"제대로 꿀잠 잤네요! %d시간 %d분 잤어요. 밀린 잠 채우기 딱 좋아요. 생활 리듬"
+"은 꾸준히 지켜요."
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"Mmmm...what a night. You slept for %dH %dM. Extra sleep helps you recover, "
+"but most adults do best with 7 to 9 hours."
+msgstr ""
+"음~ 푹 잤네요. %d시간 %d분 잤어요. 더 자면 회복에 좋지만, 성인은 대부분 7~9시"
+"간이 가장 좋아요."
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"That's a lot of sheep you just counted! You slept for %dH %dM, more than "
+"most adults need. Catching up is fine; try to keep a steady routine."
+msgstr ""
+"양을 엄청 많이 셌네요! %d시간 %d분 잤어요. 대부분의 성인에게 필요한 것보다 많"
+"아요. 밀린 잠을 채우는 건 괜찮지만 규칙적인 생활을 지켜 봐요."
+
+#: pebble/services/activity/activity_insights.c
+msgid ""
+"Whoa, epic snooze! You slept for %dH %dM. Catching up is cool; a regular "
+"bedtime and wake time keep you at your best."
+msgstr ""
+"와, 전설의 꿀잠! %d시간 %d분 잤어요. 밀린 잠 채우기도 좋지만, 일정한 취침·기"
+"상 시간이 최상의 컨디션을 지켜 줘요."
