@@ -101,7 +101,6 @@ jobs:
 
       - name: Publish
         if: steps.need.outputs.build == 'true'
-        id: publish
         env:
           LANG_RELEASE: ${{ steps.firmware.outputs.lang_release }}
           FIRMWARE_RELEASE: ${{ steps.firmware.outputs.release }}
@@ -131,12 +130,10 @@ jobs:
           else
             gh release create "${LANG_RELEASE}" out/* -R "${GITHUB_REPOSITORY}" \
               --target "${GITHUB_SHA}" --title "${LANG_RELEASE}" --notes "${notes}"
-            echo "created=true" >> "${GITHUB_OUTPUT}"
           fi
 
-      # Only for a new firmware release; translation updates refresh the pack quietly.
       - name: Notify (Bark)
-        if: steps.publish.outputs.created == 'true' && env.BARK_KEY != ''
+        if: steps.need.outputs.build == 'true' && env.BARK_KEY != ''
         env:
           LANG_RELEASE: ${{ steps.firmware.outputs.lang_release }}
           NAME: ${{ steps.firmware.outputs.name }}
