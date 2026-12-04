@@ -4342,3 +4342,8 @@ msgstr ""
 #: pebble/apps/system/settings/bluetooth.c
 msgid "Forget a device to pair a new device."
 msgstr "새 기기와 페어링하려면 기기 하나를 삭제하세요."
+
+#. One phone and one secondary device can be paired.
+#: pebble/apps/system/settings/bluetooth.c
+msgid "Pair a second device from its Bluetooth settings."
+msgstr "두 번째 기기는 그 기기의 블루투스 설정에서 페어링하세요."
